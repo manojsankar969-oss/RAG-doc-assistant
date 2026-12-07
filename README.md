@@ -595,4 +595,5 @@ All these technologies work together to make information inside PDF documents ea
 
 *AI Document Assistant – Making PDF information easier to find and understand.*#   R A G - d o c - a s s i s t a n t  
  #   R A G - d o c - a s s i s t a n t  
+ #   R A G - d o c - a s s i s t a n t  
  

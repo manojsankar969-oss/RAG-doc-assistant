@@ -1,4 +1,6 @@
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
@@ -18,6 +20,32 @@ def tearDownModule() -> None:
 
 
 class StreamlitAppTests(unittest.TestCase):
+    def test_main_entrypoint_resolves_project_imports_from_app_script_directory(self) -> None:
+        project_root = Path(__file__).resolve().parents[1]
+        script = f"""
+import runpy
+import sys
+from pathlib import Path
+
+project_root = Path({str(project_root)!r})
+sys.path = [str(project_root / "app")] + [
+    entry for entry in sys.path
+    if Path(entry or ".").resolve() != project_root
+]
+runpy.run_path(str(project_root / "app" / "main.py"), run_name="streamlit_entry")
+import app.chunking
+assert Path(app.chunking.__file__).resolve() == project_root / "app" / "chunking.py"
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=project_root / "app",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+
     def test_app_renders_document_controls_and_chat_without_api_request(self) -> None:
         app_path = Path(__file__).resolve().parents[1] / "app" / "main.py"
 

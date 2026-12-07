@@ -1,9 +1,11 @@
 import os
 from pathlib import Path
 
+import streamlit as st
 from dotenv import load_dotenv
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_google_genai import ChatGoogleGenerativeAI
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -37,13 +39,26 @@ class LLMProviderConfigurationError(ValueError):
     """Raised when the selected language-model provider cannot be configured."""
 
 
-def get_google_api_key() -> str:
-    """Load and return the local Google API key without exposing it in errors."""
+def get_config_secret(name: str) -> str:
+    """Read a local environment value or its Streamlit Cloud secret."""
     load_dotenv(dotenv_path=ENVIRONMENT_FILE, override=False)
-    api_key = os.getenv("GOOGLE_API_KEY", "").strip()
+    value = os.getenv(name, "").strip()
+    if value:
+        return value
+
+    try:
+        secret = st.secrets.get(name, "")
+    except StreamlitSecretNotFoundError:
+        return ""
+    return secret.strip() if isinstance(secret, str) else ""
+
+
+def get_google_api_key() -> str:
+    """Load and return the Google API key without exposing it in errors."""
+    api_key = get_config_secret("GOOGLE_API_KEY")
     if not api_key:
         raise GoogleAPIKeyError(
-            "GOOGLE_API_KEY is missing. Add your key to the project .env file."
+            "GOOGLE_API_KEY is missing. Configure it in .env or Streamlit Secrets."
         )
     return api_key
 

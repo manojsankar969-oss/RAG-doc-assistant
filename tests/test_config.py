@@ -2,6 +2,8 @@ import os
 import unittest
 from unittest.mock import patch
 
+import streamlit as st
+
 from app.config import (
     DEFAULT_GEMINI_MAX_RETRIES,
     DEFAULT_GEMINI_MODEL,
@@ -22,6 +24,20 @@ class GeminiConfigurationTests(unittest.TestCase):
             with self.assertRaisesRegex(GoogleAPIKeyError, "GOOGLE_API_KEY"):
                 get_google_api_key()
 
+        load_dotenv.assert_called_once()
+
+    @patch("app.config.load_dotenv")
+    def test_reads_google_api_key_from_streamlit_secrets(self, load_dotenv) -> None:
+        with (
+            patch.dict(os.environ, {"GOOGLE_API_KEY": ""}),
+            patch.object(st, "secrets", {"GOOGLE_API_KEY": "streamlit-test-key"}),
+        ):
+            try:
+                api_key = get_google_api_key()
+            except GoogleAPIKeyError:
+                api_key = ""
+
+        self.assertEqual(api_key, "streamlit-test-key")
         load_dotenv.assert_called_once()
 
     @patch("app.config.ChatGoogleGenerativeAI")

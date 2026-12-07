@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest.mock import patch
 
@@ -24,6 +25,20 @@ class CreateEmbeddingsTests(unittest.TestCase):
         embedder_class.assert_called_once_with(  # type: ignore[attr-defined]
             model_name=custom_model,
             encode_kwargs={"normalize_embeddings": True},
+        )
+
+    @patch("app.embeddings.HuggingFaceEmbeddings")
+    def test_passes_optional_hugging_face_token_to_model_download(
+        self,
+        embedder_class,
+    ) -> None:
+        with patch.dict(os.environ, {"HF_TOKEN": "hf-test-token"}):
+            create_embeddings()
+
+        embedder_class.assert_called_once_with(
+            model_name=DEFAULT_EMBEDDING_MODEL,
+            encode_kwargs={"normalize_embeddings": True},
+            model_kwargs={"token": "hf-test-token"},
         )
 
 

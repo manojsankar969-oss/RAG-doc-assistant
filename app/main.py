@@ -1,6 +1,12 @@
 import logging
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# Streamlit may put only this script's directory on sys.path.
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
 from langchain_chroma import Chroma

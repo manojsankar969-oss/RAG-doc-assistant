@@ -18,21 +18,19 @@ For detailed architecture, file explanations, security notes, and maintenance in
 
 ## 📑 Table of Contents
 
-1. [Key Features](#-key-features)
-2. [Technology Stack](#-technology-stack)
-3. [How It Works](#-how-it-works)
-4. [Project Architecture](#-project-architecture)
-5. [Prerequisites](#-prerequisites)
-6. [Installation and Setup](#-installation-and-setup)
-7. [Environment Configuration](#-environment-configuration)
-8. [Streamlit Community Cloud Deployment](#-streamlit-community-cloud-deployment)
-9. [Running the Application](#-running-the-application)
-10. [How to Use](#-how-to-use)
-11. [Example Questions](#-example-questions)
-12. [Testing](#-testing)
-13. [Error Handling and Troubleshooting](#-error-handling-and-troubleshooting)
-14. [Future Enhancements](#-future-enhancements)
-15. [Project Goals](#-project-goals)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [How It Works](#how-it-works)
+- [Project Architecture](#project-architecture)
+- [Prerequisites](#prerequisites)
+- [Installation and Setup](#installation-and-setup)
+- [Environment Configuration](#environment-configuration)
+- [Running the Application](#running-the-application)
+- [How to Use](#how-to-use)
+- [Example Questions](#example-questions)
+- [Testing](#testing)
+- [Error Handling and Troubleshooting](#error-handling-and-troubleshooting)
+- [Future Enhancements](#future-enhancements)
 
 ---
 
@@ -305,23 +303,9 @@ Replace the placeholder with your actual API key.
 - Keep `.env.example` free of real credentials.
 - Ensure `.gitignore` excludes `.env`.
 
-### Optional: Hugging Face Download Token
+### Optional: Use Ollama Instead of Gemini
 
-The public embedding model can be downloaded without authentication, but Hugging Face may rate-limit anonymous requests (HTTP 429). To authenticate model downloads locally, add a read token to `.env`:
-
-```dotenv
-HF_TOKEN=your-hugging-face-read-token
-```
-
-The token is optional. It is passed to the Sentence Transformers model loader and is never displayed in the app.
-
-### Optional: Configure Ollama
-
-To use Ollama instead of Gemini:
-
-**1. Install and start Ollama.**
-
-**2. Download the model.**
+To generate answers with a local Ollama server, install Ollama, start it, and pull a model:
 
 ```powershell
 ollama serve
@@ -336,41 +320,7 @@ OLLAMA_MODEL=llama3.2
 OLLAMA_BASE_URL=http://localhost:11434
 ```
 
-Gemini remains the default provider when `LLM_PROVIDER` is not configured.
-
-To switch back to Gemini, set:
-
-```dotenv
-LLM_PROVIDER=gemini
-```
-
-The local embedding model and ChromaDB index remain unchanged when switching providers.
-
----
-
-## ☁️ Streamlit Community Cloud Deployment
-
-1. Push the project source to a GitHub repository. The repository root must contain `requirements.txt` and `app/__init__.py`.
-2. In Streamlit Community Cloud, create an app from the repository and branch.
-3. Set **Main file path** to `app/main.py`.
-4. Add these values in the app's **Settings → Secrets**. Replace the placeholders with your credentials; never commit them to GitHub:
-
-```toml
-GOOGLE_API_KEY = "your-google-gemini-api-key"
-HF_TOKEN = "your-hugging-face-read-token"
-```
-
-`GOOGLE_API_KEY` is required for Gemini. `HF_TOKEN` is optional but recommended if model downloads are rate-limited. The application reads these values from Streamlit Secrets; local environment variables and `.env` continue to work.
-
-The embedding model downloads on first use and is cached for the running app process. HTTP 429 responses are rate limits from Hugging Face Hub, often caused by anonymous downloads. A valid read token can raise the limit, but cannot guarantee availability during a Hub outage or quota restriction.
-
-### Community Cloud storage and privacy
-
-Uploaded PDFs are stored under `documents/`, and the ChromaDB index is stored under `chroma_db/`. These are local files in the app container, not durable storage; they may be lost when the app restarts, sleeps, is rebuilt, or is redeployed. Users may need to upload and process PDFs again. Use an external object store and database if durable persistence is required.
-
-The app has no authentication or per-user data isolation. A deployed app uses shared application storage, so do not upload private or sensitive documents to a publicly accessible instance. Add authentication and isolated storage before using it with multiple users or confidential data.
-
-Ollama is intended for a local server; a Community Cloud instance normally cannot reach Ollama running on your own computer.
+Gemini remains the default when `LLM_PROVIDER` is unset. To switch back, set `LLM_PROVIDER=gemini` or remove the line. The local embedding model and ChromaDB index do not change between providers.
 
 ---
 
@@ -589,11 +539,6 @@ All these technologies work together to make information inside PDF documents ea
 
 ---
 
-## 👨‍💻 Built With
-
-**Python · Streamlit · LangChain · ChromaDB · Sentence Transformers · Google Gemini · Ollama**
-
-*AI Document Assistant – Making PDF information easier to find and understand.*#   R A G - d o c - a s s i s t a n t  
- #   R A G - d o c - a s s i s t a n t  
- #   R A G - d o c - a s s i s t a n t  
+**Built with Python, Streamlit, LangChain, ChromaDB, Sentence Transformers, and Google Gemini.**#   R A G - d o c - a s s i s t a n t 
+ 
  
